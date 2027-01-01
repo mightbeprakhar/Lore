@@ -42,6 +42,14 @@ test("text never reaches the server logs, even when saving fails", async () => {
   await ana.api.rpc("save_entry", entryValues({ p_body: secret, p_revision: null }));
   await ana.api.rpc("save_entry", entryValues({ p_body: secret + "x".repeat(1_000_001) }));
   await ana.api.from("entries").insert({ id: randomUUID(), body: secret, entry_date: "2026-01-01", revision: null });
+  const letter = { p_id: randomUUID(), p_body: secret, p_revision: randomUUID(), p_base_revisions: [] };
+  await ana.api.rpc("save_letter", letter);
+  await ana.api.rpc("save_letter", { ...letter, p_revision: null });
+  await ana.api.rpc("lock_letter", { p_id: letter.p_id, p_revision: letter.p_revision, p_choice: "nonsense" });
+  await ana.api.rpc("lock_letter", { p_id: letter.p_id, p_revision: letter.p_revision, p_choice: "week" });
+  await ana.api.rpc("save_letter", { ...letter, p_revision: randomUUID() });
+  const reply = { p_letter_id: letter.p_id, p_body: secret, p_written_at: null, p_revision: randomUUID() };
+  await ana.api.rpc("save_reply", { ...reply, p_base_revisions: [] });
   await new Promise((done) => setTimeout(done, 500));
   expect(containersMentioning(secret)).toEqual([]);
 });

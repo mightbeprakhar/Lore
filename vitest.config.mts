@@ -16,6 +16,10 @@ export default defineConfig({
         resolve: { alias },
         test: { name: "database", include: ["tests/database/**/*.test.ts"], testTimeout: 20_000, hookTimeout: 30_000 },
       },
+      {
+        resolve: { alias },
+        test: { name: "wait", include: ["tests/wait/**/*.test.ts"] },
+      },
     ],
   },
 });

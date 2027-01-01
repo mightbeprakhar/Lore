@@ -149,3 +149,39 @@ test("with no storage space left, the text still reaches the server and the pers
   await vi.advanceTimersByTimeAsync(1100);
   expect(server.rows.get(id)?.body).toBe("No room");
 });
+
+test("text added to a letter that was locked elsewhere becomes a new draft", async () => {
+  const id = startDoc({ userId, kind: "letter", entryDate: null });
+  const session = new DocSession({ userId, kind: "letter", id, load: nothingOnServer });
+  await session.open();
+  session.edit({ body: "One more thing" });
+  server.forcedAnswer = "locked";
+  await vi.advanceTimersByTimeAsync(1100);
+  const copy = readDoc(userId, "letter", session.getView().id);
+  expect(copy).toMatchObject({ body: "One more thing", dirty: true });
+  expect(copy!.id).not.toBe(id);
+  expect(readDoc(userId, "letter", id)).toBeNull();
+});
+
+async function openReply(letterId: string) {
+  const session = new DocSession({ userId, kind: "reply", id: letterId, load: nothingOnServer, startsBlank: true });
+  await session.open();
+  session.edit({ body: "From here" });
+  return session;
+}
+
+test("two versions of a reply are joined, not overwritten", async () => {
+  const session = await openReply("letter-1");
+  server.reply = { body: "From my phone", revision: "phone", written_at: "2026-01-01T00:00:00Z" };
+  server.rows.set("letter-1", server.reply);
+  await vi.advanceTimersByTimeAsync(3000);
+  expect(session.getView().body).toBe("From my phone\n\nFrom here");
+  expect(server.rows.get("letter-1")?.body).toBe("From my phone\n\nFrom here");
+});
+
+test("a reply to a letter deleted elsewhere is kept as an entry", async () => {
+  const session = await openReply("letter-2");
+  server.forcedAnswer = "missing";
+  await vi.advanceTimersByTimeAsync(1100);
+  expect(readDoc(userId, "entry", session.getView().id)).toMatchObject({ body: "From here", dirty: true });
+});
