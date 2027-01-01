@@ -42,6 +42,17 @@ Small choices made while building, and the reason for each.
 - **A yearly letter that started on 29 February goes back to the 29th in leap years.** If a letter is opened late, the offer skips to the next date still ahead.
 - **The 2-minute option needs a switch in the database** that only `supabase/seed.sql` turns on. That file runs on the local database. Never push it to the online one.
 
+## Notifications
+
+- **The database starts the sending.** A job in Postgres looks every minute for something due, and only then calls the app at `/api/jobs/notifications`. Nothing outside Supabase has to be scheduled.
+- **The job's secret is never sent.** It signs the current time instead, because Supabase keeps outgoing requests in a table for a while. The app accepts a signature for 5 minutes.
+- **Two runs can't send the same thing.** Each delivery is handed to one run only. The one remaining case is a crash after sending but before writing that down. Then it is sent again with the same message id, so phones replace the first notification and many inboxes hide the repeat.
+- **"Retry up to 5 times" means one try plus five retries**, after 1 minute, 5 minutes, 15 minutes, 1 hour and 3 hours.
+- **With several devices, a push counts as sent once one device has it.** Retrying would repeat it there.
+- **Reminders go by push if it is on, and by email if it isn't.** A reminder more than 3 hours late is dropped.
+- **Logging out turns off push on that device**, so the next person doesn't see it.
+- **The server only contacts the push services of Google, Mozilla, Apple and Microsoft.** Push addresses come from browsers, so anyone could save a made-up one.
+
 ## Accounts
 
 - **New accounts confirm their email first**, both locally and online.

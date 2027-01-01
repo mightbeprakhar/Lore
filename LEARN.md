@@ -6,9 +6,11 @@
 app/                  The screens. Each folder is a web address.
   (account)/          Sign up, log in, reset password
   (diary)/            Screens for someone who is logged in
+  api/                Addresses that run code on the server instead of showing a screen
 components/           Pieces of screen used by the pages
 hooks/                Connect the data code to the screens
 lib/                  The data code. Nothing here draws anything.
+  server/             Runs only on the server, where the secret keys are
 config/app.ts         The app name and tagline
 public/sw.js          Lets the app open offline
 supabase/
@@ -124,3 +126,36 @@ Nothing has to happen to open it. Once the clock passes `open_at`, the same rule
 - Change: in `components/LockForm.tsx`, change the label `"In a week"` to `"A week from today"`.
 - Check: run `npm run dev`, write a letter, and press "Choose when it opens". Then pick "In 2 minutes", lock it, and watch it open.
 - Undo: `git restore components/LockForm.tsx`
+
+## Step 4: notifications
+
+**What was built.** When a letter opens, you get an email, and a notification if you turned that on. You can also choose writing reminders. Nothing that is sent ever includes your writing.
+
+**Files that matter**
+
+- `supabase/migrations/20270101000400_notifications.sql` keeps the delivery records and the every-minute schedule.
+- `app/api/jobs/notifications/route.ts` is the address the database calls.
+- `lib/server/notificationJob.ts` sends everything that is due.
+- `lib/server/messages.ts` has every word that can ever be sent.
+- `public/sw.js` shows the notification on your device.
+- `components/PushSettings.tsx` and `components/ReminderForm.tsx` are the settings.
+
+**From an opening letter to your phone and back**
+
+1. Every minute, a job inside Postgres checks if anything is due. Usually nothing is, and it stops there.
+2. When a letter has opened, it calls `/api/jobs/notifications` with a signature that proves who is calling.
+3. `notificationJob.ts` asks for work with `claim_deliveries`. Postgres writes one record for the email and one for the push, and reserves them for this run.
+4. The email goes to your email service. The push goes to Google, Apple, Mozilla or Microsoft, who pass it to your device.
+5. `finish_delivery` writes down whether it worked. If it didn't, a later run tries again.
+
+**Three new terms**
+
+- **Cron job.** Something that runs on a timetable. `'* * * * *'` in `cron.schedule` means every minute.
+- **Service worker.** A small script the browser keeps running for a site even when no tab is open. `public/sw.js` uses it to show notifications and to open the app offline.
+- **Environment variable.** A setting given to a program from outside its code. `SUPABASE_SECRET_KEY` lives in `.env.local`, so it is never in git. Only names starting with `NEXT_PUBLIC_` reach the browser.
+
+**Try it yourself**
+
+- Change: in `lib/server/messages.ts`, change the subject `"A letter is ready"` to `"Lore unlocked"`.
+- Check: run `npm run dev`, lock a letter with "In 2 minutes", and wait about 3 minutes. The email with your new subject appears at http://127.0.0.1:54324.
+- Undo: `git restore lib/server/messages.ts`
