@@ -1,0 +1,159 @@
+:root {
+  color-scheme: light dark;
+  --text: light-dark(#1c1c1c, #ededed);
+  --quiet: light-dark(#5c5c5c, #a8a8a8);
+  --line: light-dark(#cfcfcf, #454545);
+  --background: light-dark(#ffffff, #161616);
+  --danger: light-dark(#a11212, #ff9a9a);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--text);
+  font-family: system-ui, sans-serif;
+  line-height: 1.5;
+}
+
+.page,
+.site-header {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 1rem;
+}
+
+.site-header,
+.row,
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+}
+
+.site-header {
+  justify-content: space-between;
+  border-bottom: 1px solid var(--line);
+}
+
+h1 {
+  font-size: 1.5rem;
+}
+
+h2 {
+  font-size: 1.15rem;
+}
+
+a {
+  color: inherit;
+}
+
+nav a {
+  padding: 0.5rem 0;
+}
+
+nav a[aria-current] {
+  font-weight: 600;
+}
+
+section {
+  margin-top: 2rem;
+}
+
+label {
+  display: block;
+  margin: 1rem 0;
+}
+
+/* 16px text stops iPhones from zooming in when a field is tapped. */
+input,
+select,
+textarea,
+button,
+.button {
+  font: inherit;
+  font-size: 1rem;
+}
+
+input:not([type="checkbox"], [type="radio"]),
+select,
+textarea {
+  display: block;
+  width: 100%;
+  margin-top: 0.25rem;
+  padding: 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--background);
+  color: inherit;
+}
+
+textarea {
+  resize: vertical;
+}
+
+button,
+.button {
+  display: inline-block;
+  min-height: 44px;
+  padding: 0.6rem 1rem;
+  border: 1px solid var(--text);
+  border-radius: 6px;
+  background: var(--text);
+  color: var(--background);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+button.plain {
+  background: none;
+  color: inherit;
+  border-color: var(--line);
+}
+
+button.danger {
+  background: none;
+  color: var(--danger);
+  border-color: var(--danger);
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+dialog {
+  max-width: 24rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--background);
+  color: inherit;
+}
+
+dialog::backdrop {
+  background: rgb(0 0 0 / 50%);
+}
+
+.quiet {
+  color: var(--quiet);
+  font-size: 0.9rem;
+}
+
+p.quiet[role="status"] {
+  min-height: 1.5em;
+}
+
+.note {
+  padding: 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font-size: 0.9rem;
+}
+
+[role="alert"] {
+  color: var(--danger);
+}
