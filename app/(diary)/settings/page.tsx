@@ -4,6 +4,8 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { ConfirmButton } from "@/components/ConfirmButton";
 import { PrivacyNote } from "@/components/PrivacyNote";
+import { PushSettings } from "@/components/PushSettings";
+import { ReminderForm } from "@/components/ReminderForm";
 import { TimeZoneForm } from "@/components/TimeZoneForm";
 import { usePerson } from "@/hooks/usePerson";
 import { logOut } from "@/lib/auth";
@@ -17,6 +19,8 @@ export default function SettingsPage() {
       <h1>Settings</h1>
       <p>Logged in as {person.email}</p>
       <TimeZoneForm />
+      <PushSettings />
+      <ReminderForm />
       <section>
         <h2>Privacy</h2>
         <PrivacyNote />

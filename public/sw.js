@@ -22,6 +22,23 @@ self.addEventListener("fetch", (event) => {
   else if (url.pathname.startsWith("/_next/static/")) event.respondWith(openFile(request));
 });
 
+self.addEventListener("push", (event) => {
+  const { title, body, path, tag } = event.data.json();
+  event.waitUntil(self.registration.showNotification(title, { body, tag, icon: "/icon-192.png", data: { path } }));
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  event.waitUntil(openApp(event.notification.data.path));
+});
+
+async function openApp(path) {
+  const windows = await self.clients.matchAll({ type: "window" });
+  if (windows.length === 0) return self.clients.openWindow(path);
+  await windows[0].focus();
+  return windows[0].navigate(path);
+}
+
 async function storePage(path) {
   const cache = await caches.open(CACHE);
   const response = await fetch(path, { cache: "reload" });

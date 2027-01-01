@@ -8,6 +8,7 @@ export const metadata: Metadata = {
   title: app.name,
   description: app.tagline,
   robots: { index: false },
+  appleWebApp: { title: app.name, statusBarStyle: "default" },
 };
 
 export const viewport: Viewport = { width: "device-width", initialScale: 1 };
