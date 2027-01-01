@@ -244,4 +244,12 @@ describe("every year", () => {
     expect(data).toMatch(Number(data.slice(0, 4)) % 4 === 0 ? /-02-29$/ : /-02-28$/);
     expect(data > todayIn(ZONE)).toBe(true);
   });
+
+  test("offers a date a year away, even when travel makes it the day before again", async () => {
+    const today = todayIn(ZONE);
+    const id = await openedOn(addDays(today, -1));
+    await sql("update letter_contents set open_on = $2 where letter_id = $1", [id, addDays(today, 1)]);
+    const { data } = await ana.api.rpc("next_yearly_date", { p_letter_id: id });
+    expect(data > addDays(today, 364)).toBe(true);
+  });
 });
