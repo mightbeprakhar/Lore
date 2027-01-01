@@ -191,3 +191,42 @@ Nothing has to happen to open it. Once the clock passes `open_at`, the same rule
 - Change: in `lib/resizePhoto.ts`, change `LONGEST_SIDE = 2048` to `400`.
 - Check: run `npm run dev`, add a big photo to an entry, and press Done. Open the entry again: the photo is smaller on a wide screen and looks softer up close.
 - Undo: `git restore lib/resizePhoto.ts`
+
+## Step 6: export and delete
+
+**What was built.** The "Your data" screen, reached from Settings. You can download everything as one zip file, or delete your account and everything in it.
+
+**Files that matter**
+
+- `app/(diary)/your-data/page.tsx` is the screen.
+- `lib/exportData.ts` collects everything and builds the zip on your device.
+- `lib/account.ts` asks the server to delete the account, then clears this device.
+- `app/api/account/route.ts` is the address that does it. It checks who is asking.
+- `lib/server/deleteAccount.ts` removes the files and the account.
+- `supabase/migrations/20270101000600_delete_account.sql` cleans the two places that don't clean themselves.
+
+**From pressing "Export everything" to the database and back**
+
+1. `ExportData.tsx` first sends anything still waiting on your device.
+2. `exportData.ts` asks Supabase for your rows, 500 at a time, until there are none left. Sealed letters come back without text, because the database won't give it.
+3. It downloads each photo, writes each entry as a Markdown file, and adds `everything.json`.
+4. The browser saves the zip. Our own server was never involved.
+
+**From pressing "Delete everything" to the database and back**
+
+1. `account.ts` calls `/api/account` with the proof that you are logged in.
+2. The server asks Supabase who that proof belongs to, and deletes that person only.
+3. Your photo files go first, then your account. Every table row that points to your account goes with it.
+4. The answer comes back. The app clears your writing from this device and returns to the first page.
+
+**Three new terms**
+
+- **Markdown.** Plain text with simple signs for headings and pictures. `entryMarkdown` in `lib/exportData.ts` writes `# ` before the date to make it a heading. It opens in any text editor.
+- **Bearer token.** A text that proves you are logged in to whoever receives it. `lib/account.ts` sends it in the `authorization` header. The server never trusts an id you send, only this token.
+- **Pagination.** Fetching a long list in pieces. `fetchAll` in `lib/exportData.ts` asks for 500 rows after the last one it has. Without it, Supabase would stop at 1000 rows and the export would be missing entries without saying so.
+
+**Try it yourself**
+
+- Change: in `lib/exportData.ts`, find `*Written ${formatMoment(` in `entryMarkdown` and change `Written` to `Written down`.
+- Check: run `npm run dev`, write an entry, and export from Settings, "Your data". Open the zip and look at the file in the `entries` folder.
+- Undo: `git restore lib/exportData.ts`

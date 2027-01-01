@@ -39,7 +39,7 @@ Small choices made while building, and the reason for each.
 - **Only the month and day of a birthday are stored.** The year isn't needed. It is remembered for next time.
 - **"31 December" picked on 31 December means next year**, and the same goes for a birthday.
 - **A custom date can be up to 100 years away.**
-- **A yearly letter that started on 29 February goes back to the 29th in leap years.** If a letter is opened late, the offer skips to the next date still ahead.
+- **A yearly letter that started on 29 February goes back to the 29th in leap years.** If a letter is opened late, the offer skips to the next date still ahead. Travelling west can't bring the offer closer than a year.
 - **The 2-minute option needs a switch in the database** that only `supabase/seed.sql` turns on. That file runs on the local database. Never push it to the online one.
 
 ## Notifications
@@ -67,3 +67,17 @@ Small choices made while building, and the reason for each.
 
 - **New accounts confirm their email first**, both locally and online.
 - **Passwords need at least 8 characters.**
+
+## Export and delete
+
+- **The export is put together on the person's device**, not on the server. The server never holds a whole diary at once, and this keeps working if the text is encrypted later.
+- **Before exporting, the app sends anything still waiting on the device.** If something couldn't be sent, or a photo hasn't arrived from another device, the screen says the file is incomplete.
+- **Sealed letters are in the export without their text, and surprise letters without their date**, because the database doesn't give them out.
+- **Deleting an account needs the word "delete" typed in.** A single button is too easy to press by accident.
+- **Files go first, then the account.** If it stops halfway the person still has an account and can press the button again. Files are checked a second time after the account is gone, in case another device was still uploading.
+- **The sign-in history of Supabase Auth is cleaned too**, because it keeps the email address after the account is gone.
+- **Backups and emails already sent are out of reach.** An online Supabase project may keep backups for some days, and those still contain deleted accounts until they expire.
+
+## Tools
+
+- **Next.js is told not to write instruction files for AI tools.** Otherwise `npm run dev` adds an `AGENTS.md` to the project.
