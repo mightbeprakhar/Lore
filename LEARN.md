@@ -56,3 +56,35 @@ If step 3 fails because you are offline, the text is already safe from step 2, a
 - Change: open `config/app.ts` and edit the tagline.
 - Check: run `npm run dev`, log out, and look at http://localhost:3000. Your new tagline shows under the name.
 - Undo: `git restore config/app.ts`
+
+## Step 2: looking back
+
+**What was built.** The "My lore" screen now lists your entries, newest day first, and fetches more as you scroll. If you wrote something on this day in an earlier year, it appears at the top.
+
+**Files that matter**
+
+- `supabase/migrations/20270101000200_looking_back.sql` has two database functions: `list_entries` and `list_past_years`.
+- `lib/entries.ts` calls those functions.
+- `hooks/useEntryPages.ts` remembers which entries are loaded and fetches the next page.
+- `components/EntryList.tsx` draws the list and notices when you get near the end.
+- `components/PastYears.tsx` draws the past years, or nothing at all.
+
+**From a scroll to the database and back**
+
+1. You scroll down. An invisible marker at the end of `EntryList.tsx` gets close to the screen.
+2. The browser tells the page, and it calls `loadMore()` in `useEntryPages.ts`.
+3. `listEntries` in `lib/entries.ts` sends the last entry you have to the database function `list_entries`.
+4. Postgres finds the next 20 older entries that are yours and sends them back.
+5. `useEntryPages.ts` adds them to its list, and React draws them.
+
+**Three new terms**
+
+- **Pagination.** Fetching a long list in pieces. `PAGE_SIZE = 20` means 500 entries arrive in small pages instead of all at once.
+- **Index.** A sorted lookup the database keeps so it doesn't have to read every row, like the index of a book. `entries_newest_first` keeps each person's entries in the exact order the list needs.
+- **Hook.** A function starting with `use` that gives a React component memory or behaviour. `useEntryPages` holds the loaded entries, so `EntryList.tsx` only has to draw them.
+
+**Try it yourself**
+
+- Change: in `components/EntryPreview.tsx`, change `PREVIEW_LENGTH = 280` to `80`.
+- Check: run `npm run dev`, write an entry longer than a couple of lines, and open "My lore". The preview is cut off sooner. Open the entry to see that the full text is still there.
+- Undo: `git restore components/EntryPreview.tsx`

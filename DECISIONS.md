@@ -21,6 +21,12 @@ Small choices made while building, and the reason for each.
 - **An entry can be up to 1 MB of text**, about 150,000 words. The limit measures size only.
 - **Rules about text are triggers and not check constraints.** When a constraint fails, Postgres can log the whole row, diary text included.
 
+## Looking back
+
+- **Pages continue from the last entry shown, not from a page number.** Adding or deleting an entry while scrolling can't make the list skip or repeat one.
+- **In years without 29 February, entries from that day show up on the 28th.**
+- **"This day" follows the same midnight to 4 am rule as writing.** At 1 am it still shows yesterday's date.
+
 ## Accounts
 
 - **New accounts confirm their email first**, both locally and online.
