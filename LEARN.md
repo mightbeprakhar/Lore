@@ -159,3 +159,35 @@ Nothing has to happen to open it. Once the clock passes `open_at`, the same rule
 - Change: in `lib/server/messages.ts`, change the subject `"A letter is ready"` to `"Lore unlocked"`.
 - Check: run `npm run dev`, lock a letter with "In 2 minutes", and wait about 3 minutes. The email with your new subject appears at http://127.0.0.1:54324.
 - Undo: `git restore lib/server/messages.ts`
+
+## Step 5: photos
+
+**What was built.** An entry can have up to 4 photos, with or without words. Photos are made smaller on your device, and hidden details like the location are left behind.
+
+**Files that matter**
+
+- `supabase/migrations/20270101000500_photos.sql` makes the private storage and its rules, and allows only 4 per entry.
+- `lib/resizePhoto.ts` makes the small, clean copy.
+- `lib/pendingPhotos.ts` keeps photos on the device until they are uploaded.
+- `lib/photos.ts` uploads them and makes the short-lived links.
+- `hooks/useEntryPhotos.ts` and `components/PhotoEditor.tsx` show them in the editor.
+
+**From picking a photo to the database and back**
+
+1. You pick a photo. `resizePhoto.ts` draws it on a blank canvas and saves that drawing as a new JPEG.
+2. `pendingPhotos.ts` stores the copy on your device, and it appears in the editor.
+3. Once the entry is saved, `lib/photos.ts` adds a row to the `photos` table. Postgres checks the entry is yours and has room.
+4. The file goes to the private `photos` bucket, in a folder named after your account.
+5. To show it, the app asks Supabase for links that work for 5 minutes and puts them in the page.
+
+**Three new terms**
+
+- **EXIF.** Hidden details a camera writes inside a photo, such as where and when it was taken. `tests/browser/photos.test.ts` uploads a photo with a location in Delhi and checks that it is gone.
+- **Signed URL.** A link with a built-in proof and an end time. Anyone with the link can open the photo until `LINK_LASTS_SECONDS` has passed. After that it is useless.
+- **Foreign key with cascade.** A link between two tables that cleans up after itself. `references public.entries (id) on delete cascade` means deleting an entry also deletes its photo rows.
+
+**Try it yourself**
+
+- Change: in `lib/resizePhoto.ts`, change `LONGEST_SIDE = 2048` to `400`.
+- Check: run `npm run dev`, add a big photo to an entry, and press Done. Open the entry again: the photo is smaller on a wide screen and looks softer up close.
+- Undo: `git restore lib/resizePhoto.ts`
