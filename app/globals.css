@@ -215,3 +215,15 @@ fieldset {
   overflow-wrap: anywhere;
   white-space: pre-wrap;
 }
+
+.photo {
+  margin-bottom: 1.5rem;
+}
+
+.photo img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin-bottom: 0.5rem;
+  border-radius: 6px;
+}

@@ -29,7 +29,13 @@ export function EntryList() {
       {entries.map((entry, index) => (
         <article key={entry.id}>
           {entry.entry_date !== entries[index - 1]?.entry_date && <h2>{loreTitle(entry.entry_date, today)}</h2>}
-          <EntryPreview href={`/write?id=${entry.id}`} body={entry.body} writtenAt={entry.written_at} timeZone={timeZone} />
+          <EntryPreview
+            href={`/write?id=${entry.id}`}
+            body={entry.body}
+            writtenAt={entry.written_at}
+            timeZone={timeZone}
+            photoCount={entry.photos.length}
+          />
         </article>
       ))}
       {entries.length === 0 && !hasMore && <p>Your story starts whenever you like.</p>}

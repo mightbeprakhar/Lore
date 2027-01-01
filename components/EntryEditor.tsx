@@ -6,11 +6,13 @@ import { useEffect } from "react";
 import { ConfirmButton } from "./ConfirmButton";
 import { DoneButton } from "./DoneButton";
 import { LoadProblem } from "./LoadProblem";
+import { PhotoEditor } from "./PhotoEditor";
 import { SaveStatus } from "./SaveStatus";
 import { useDocSession } from "@/hooks/useDocSession";
 import { usePerson } from "@/hooks/usePerson";
 import { loreTitle, todayIn } from "@/lib/dates";
 import { deleteEntry, loadEntryDoc } from "@/lib/entries";
+import { forgetPendingOf } from "@/lib/photos";
 
 export function EntryEditor({ id }: { id: string }) {
   const person = usePerson();
@@ -41,6 +43,7 @@ export function EntryEditor({ id }: { id: string }) {
 
   async function remove() {
     if (view.isOnServer) await deleteEntry(view.id);
+    await forgetPendingOf(person.id, view.id);
     await session?.discard();
     router.replace("/lore");
   }
@@ -72,6 +75,11 @@ export function EntryEditor({ id }: { id: string }) {
         />
       </label>
       <SaveStatus view={view} />
+      <PhotoEditor
+        entryId={view.id}
+        isOnServer={view.isOnServer}
+        onAdd={() => session?.edit({ hasPhotos: true })}
+      />
       <div className="row">
         <DoneButton session={session} href="/lore" />
         <ConfirmButton

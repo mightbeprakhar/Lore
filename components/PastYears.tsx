@@ -31,7 +31,13 @@ export function PastYears() {
         return (
           <article key={entry.id}>
             <h3>{years === 1 ? "1 year ago" : `${years} years ago`}</h3>
-            <EntryPreview href={`/write?id=${entry.id}`} body={entry.body} writtenAt={entry.written_at} timeZone={timeZone} />
+            <EntryPreview
+              href={`/write?id=${entry.id}`}
+              body={entry.body}
+              writtenAt={entry.written_at}
+              timeZone={timeZone}
+              photoCount={entry.photos.length}
+            />
           </article>
         );
       })}
