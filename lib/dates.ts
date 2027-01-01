@@ -28,6 +28,14 @@ export function formatDate(date: PlainDate): string {
   return `${format({ weekday: "long" })} ${format({ day: "numeric", month: "long", year: "numeric" })}`;
 }
 
+export function formatTime(moment: string, timeZone: string): string {
+  return new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", timeZone }).format(new Date(moment));
+}
+
+export function yearsBetween(earlier: PlainDate, later: PlainDate): number {
+  return Number(later.slice(0, 4)) - Number(earlier.slice(0, 4));
+}
+
 export function formatMoment(moment: string, timeZone: string): string {
   return new Intl.DateTimeFormat("en-GB", {
     day: "numeric",

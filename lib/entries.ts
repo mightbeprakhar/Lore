@@ -24,6 +24,28 @@ export async function getEntry(id: string): Promise<Entry | null> {
   return data;
 }
 
+export const PAGE_SIZE = 20;
+
+/** One page, newest day first. Pass the last entry already shown to get the next page. */
+export async function listEntries(after?: Entry): Promise<Entry[]> {
+  const { data, error, status } = await supabase()
+    .rpc("list_entries", {
+      p_limit: PAGE_SIZE,
+      p_after_date: after?.entry_date,
+      p_after_written_at: after?.written_at,
+      p_after_id: after?.id,
+    })
+    .select(COLUMNS);
+  if (error) throw toAppError(error, status);
+  return data as Entry[];
+}
+
+export async function listPastYears(day: PlainDate): Promise<Entry[]> {
+  const { data, error, status } = await supabase().rpc("list_past_years", { p_day: day }).select(COLUMNS);
+  if (error) throw toAppError(error, status);
+  return data as Entry[];
+}
+
 export async function deleteEntry(id: string): Promise<void> {
   const { error, status } = await supabase().from("entries").delete().eq("id", id);
   if (error) throw toAppError(error, status);
