@@ -122,5 +122,5 @@ function keepBothVersions(doc: LocalDoc): SaveResult {
 
 /** Opening a blank page and leaving again shouldn't create an empty entry. */
 function isBlank(doc: LocalDoc): boolean {
-  return doc.serverRevision === null && doc.sentRevisions.length === 0 && doc.body.trim() === "";
+  return doc.serverRevision === null && doc.sentRevisions.length === 0 && doc.body.trim() === "" && !doc.hasPhotos;
 }

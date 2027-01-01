@@ -1,6 +1,7 @@
 import { toAppError } from "./errors";
 import type { ServerDoc } from "./docSession";
 import type { PlainDate } from "./dates";
+import { deletePhotoFilesOf } from "./photos";
 import { supabase } from "./supabase";
 
 export interface Entry {
@@ -10,9 +11,10 @@ export interface Entry {
   written_at: string;
   updated_at: string;
   revision: string;
+  photos: { id: string }[];
 }
 
-const COLUMNS = "id, entry_date, body, written_at, updated_at, revision";
+const COLUMNS = "id, entry_date, body, written_at, updated_at, revision, photos(id)";
 
 export async function getEntry(id: string): Promise<Entry | null> {
   const { data, error, status } = await supabase()
@@ -47,6 +49,7 @@ export async function listPastYears(day: PlainDate): Promise<Entry[]> {
 }
 
 export async function deleteEntry(id: string): Promise<void> {
+  await deletePhotoFilesOf(id);
   const { error, status } = await supabase().from("entries").delete().eq("id", id);
   if (error) throw toAppError(error, status);
 }

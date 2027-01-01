@@ -1,3 +1,5 @@
+import { newId } from "./ids";
+
 // The copy on this device of everything being written.
 //
 // This uses localStorage and not IndexedDB because localStorage writes finish
@@ -23,6 +25,8 @@ export interface LocalDoc {
   sentRevisions: string[];
   /** True while this copy has changes the server hasn't confirmed. */
   dirty: boolean;
+  /** A photo alone counts as an entry, so this entry is saved even without words. */
+  hasPhotos?: boolean;
   /** Set when this is the second version of something changed on another device. */
   isCopy: boolean;
   touchedAt: number;
@@ -36,6 +40,30 @@ const overflow = new Map<string, LocalDoc>();
 
 function keyOf(userId: string, kind: DocKind, id: string): string {
   return `${PREFIX}${userId}:${kind}:${id}`;
+}
+
+export interface NewDoc {
+  userId: string;
+  kind: DocKind;
+  entryDate: string | null;
+  id?: string;
+}
+
+export function blankDoc({ userId, kind, entryDate, id = newId() }: NewDoc): LocalDoc {
+  return {
+    kind,
+    id,
+    userId,
+    body: "",
+    entryDate,
+    writtenAt: new Date().toISOString(),
+    revision: newId(),
+    serverRevision: null,
+    sentRevisions: [],
+    dirty: false,
+    isCopy: false,
+    touchedAt: Date.now(),
+  };
 }
 
 export function readDoc(userId: string, kind: DocKind, id: string): LocalDoc | null {

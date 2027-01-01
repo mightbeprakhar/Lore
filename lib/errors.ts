@@ -38,6 +38,8 @@ const MESSAGES: Record<string, string> = {
   unknown_choice: "Pick when the letter should open.",
   push_blocked: "Notifications are blocked for this app. Allow them in your browser's settings, then try again.",
   push_failed: "This browser couldn't turn on notifications. Check your connection and try again.",
+  photo_unreadable: "This photo couldn't be opened. Try saving it as a JPEG or PNG first.",
+  too_many_photos: "There is room for 4 photos here. Remove one to add another.",
   unknown: "Something went wrong. Please try again.",
 };
 

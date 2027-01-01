@@ -1,11 +1,12 @@
 import { ifNotOpen } from "./docLock";
 import { findLocked } from "./letters";
 import { listDocs, listUnsavedDocs, removeDoc, removeSavedCopies } from "./localDocs";
+import { uploadPending } from "./photos";
 import { saveDoc } from "./saveDoc";
 
 /**
  * Sends everything still waiting on this device. Editors save their own text,
- * so anything open right now is left to its editor. Returns how many are still waiting.
+ * so anything open right now is left to its editor. Returns how many texts are still waiting.
  */
 export async function syncAll(userId: string): Promise<number> {
   for (const doc of listUnsavedDocs(userId)) {
@@ -13,6 +14,7 @@ export async function syncAll(userId: string): Promise<number> {
       await saveDoc(userId, doc.kind, doc.id);
     });
   }
+  await uploadPending(userId).catch(() => {});
   await removeSealedLetters(userId).catch(() => {});
   removeSavedCopies(userId);
   return listUnsavedDocs(userId).length;

@@ -4,7 +4,7 @@
 import { AppError, messageFor } from "./errors";
 import { lockDoc } from "./docLock";
 import { newId } from "./ids";
-import { type DocKind, type LocalDoc, readDoc, removeDoc, writeDoc } from "./localDocs";
+import { blankDoc, type DocKind, type LocalDoc, type NewDoc, readDoc, removeDoc, writeDoc } from "./localDocs";
 import { saveDoc } from "./saveDoc";
 
 export type SaveState =
@@ -104,7 +104,7 @@ export class DocSession {
   }
 
   /** Keeps the change on this device at once, then saves it to the server soon after. */
-  edit(change: { body?: string; entryDate?: string }): void {
+  edit(change: { body?: string; entryDate?: string; hasPhotos?: boolean }): void {
     if (!this.doc || this.view.status !== "ready") return;
     this.doc = {
       ...(readDoc(this.doc.userId, this.doc.kind, this.doc.id) ?? this.doc),
@@ -297,28 +297,4 @@ export function startDoc(doc: NewDoc): string {
   const blank = blankDoc(doc);
   if (!writeDoc(blank)) throw new AppError("device_full");
   return blank.id;
-}
-
-interface NewDoc {
-  userId: string;
-  kind: DocKind;
-  entryDate: string | null;
-  id?: string;
-}
-
-function blankDoc({ userId, kind, entryDate, id = newId() }: NewDoc): LocalDoc {
-  return {
-    kind,
-    id,
-    userId,
-    body: "",
-    entryDate,
-    writtenAt: new Date().toISOString(),
-    revision: newId(),
-    serverRevision: null,
-    sentRevisions: [],
-    dirty: false,
-    isCopy: false,
-    touchedAt: Date.now(),
-  };
 }
