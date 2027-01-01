@@ -1,6 +1,7 @@
 import { toAppError } from "./errors";
 import { deviceTimeZone } from "./dates";
 import { removeSavedCopies } from "./localDocs";
+import { turnOffPush } from "./notifications";
 import { supabase } from "./supabase";
 import { syncAll } from "./syncAll";
 
@@ -63,6 +64,8 @@ export async function logIn(email: string, password: string): Promise<void> {
 export async function logOut(userId: string): Promise<void> {
   await syncAll(userId);
   removeSavedCopies(userId, 0);
+  // The next person to use this device shouldn't see this one's notifications.
+  await turnOffPush().catch(() => {});
   const { error } = await supabase().auth.signOut({ scope: "local" });
   if (error) throw toAppError(error);
 }

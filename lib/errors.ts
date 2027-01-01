@@ -36,6 +36,8 @@ const MESSAGES: Record<string, string> = {
   not_open_yet: "This letter is still locked.",
   not_saved_yet: "The latest text hasn't reached your account yet. Check your connection, then try again.",
   unknown_choice: "Pick when the letter should open.",
+  push_blocked: "Notifications are blocked for this app. Allow them in your browser's settings, then try again.",
+  push_failed: "This browser couldn't turn on notifications. Check your connection and try again.",
   unknown: "Something went wrong. Please try again.",
 };
 
