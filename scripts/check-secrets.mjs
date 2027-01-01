@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 
 const files = execFileSync("git", ["ls-files", "-z"], { encoding: "utf8" }).split("\0").filter(Boolean);
 
-const badNames = [/(^|\/)\.env(?!\.example$)/, /\.(pem|key|p12)$/, /\.zip$/, /(^|\/)\.claude\//, /(^|\/)CLAUDE\.md$/];
+const badNames = [/(^|\/)\.env(?!\.example$)/, /\.(pem|key|p12)$/, /\.zip$/, /(^|\/)\.claude\//, /(^|\/)(CLAUDE|AGENTS)\.md$/];
 const badText = [
   /sb_secret_[A-Za-z0-9_-]{10,}/,
   /eyJ[A-Za-z0-9_-]{15,}\.[A-Za-z0-9_-]{15,}\./,

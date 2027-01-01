@@ -20,6 +20,9 @@ const contentSecurityPolicy = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // Stops "npm run dev" from adding instruction files for AI tools to the project.
+  agentRules: false,
+  experimental: { agentUpgrade: false },
   env: {
     // Changes on every build, so the service worker knows to refresh its copy.
     NEXT_PUBLIC_BUILD_ID: isDev ? "dev" : String(Date.now()),
