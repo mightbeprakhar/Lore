@@ -36,7 +36,14 @@ export async function createAccount(timeZone = "UTC"): Promise<TestAccount> {
 }
 
 export async function removeAccounts(...accounts: (TestAccount | undefined)[]): Promise<void> {
-  await Promise.all(accounts.map((account) => account && admin.auth.admin.deleteUser(account.id)));
+  await Promise.all(accounts.map((account) => account && removeAccount(account.id)));
+}
+
+async function removeAccount(id: string): Promise<void> {
+  const files = admin.storage.from("photos");
+  const { data } = await files.list(id);
+  if (data?.length) await files.remove(data.map((file) => `${id}/${file.name}`));
+  await admin.auth.admin.deleteUser(id);
 }
 
 /** Someone who isn't logged in at all. */
