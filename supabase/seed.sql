@@ -1,0 +1,1 @@
+-- Runs only on the local database, after "supabase start" or "supabase db reset".

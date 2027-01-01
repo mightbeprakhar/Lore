@@ -1,0 +1,27 @@
+# Decisions
+
+Small choices made while building, and the reason for each.
+
+## Setup
+
+- **The browser talks to Supabase directly.** The database rules decide who can see what, so the Next.js server never handles diary text. That keeps text out of server logs and leaves room for end-to-end encryption.
+- **Logins are kept by the browser, not in server cookies.** Every page is the same file for everyone and holds no private data, so it can be stored on the device and opened offline.
+- **Database access is closed by default.** New tables and functions can't be reached until a migration grants access.
+
+## Entries
+
+- **The copy on the device uses localStorage.** It saves before the next line of code runs, so closing the tab right after typing loses nothing. The last 20 saved texts are kept too, so a recent entry still opens offline. They are cleared on log out.
+- **Every save carries a revision id made on the device.** The server uses it to recognise a repeated save and to notice when another device changed the same entry.
+- **If two devices change the same entry, both versions are kept.** The second becomes its own entry with a short note. Nothing is merged or overwritten.
+- **An entry deleted on one device comes back if another device still has unsaved changes to it.** Keeping text matters more than keeping a deletion.
+- **Only one tab can edit an entry at a time.** A second tab waits and opens by itself when the first one closes.
+- **Writing that hasn't been sent stays on the device after logging out**, and is sent at the next log in. The app says so before logging out.
+- **Blank pages are never saved.**
+- **The server checks for future days using the time zone in the person's settings.** The app uses the same one.
+- **An entry can be up to 1 MB of text**, about 150,000 words. The limit measures size only.
+- **Rules about text are triggers and not check constraints.** When a constraint fails, Postgres can log the whole row, diary text included.
+
+## Accounts
+
+- **New accounts confirm their email first**, both locally and online.
+- **Passwords need at least 8 characters.**
