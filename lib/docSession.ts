@@ -39,6 +39,8 @@ export interface SessionOptions {
   kind: DocKind;
   id: string;
   load: (id: string) => Promise<ServerDoc | null>;
+  /** Start blank if nothing is saved yet, instead of reporting it missing. */
+  startsBlank?: boolean;
   save?: typeof saveDoc;
 }
 
@@ -96,7 +98,8 @@ export class DocSession {
     this.doc = readDoc(this.options.userId, this.options.kind, this.options.id);
     if (this.doc) this.showDoc("ready");
     if (this.doc?.dirty) return void this.save();
-    if (this.doc && this.doc.serverRevision === null) return; // Brand new and blank.
+    const isNew = this.doc !== null && this.doc.serverRevision === null;
+    if (isNew && !this.options.startsBlank) return;
     await this.loadFromServer();
   }
 
@@ -119,6 +122,11 @@ export class DocSession {
         : "This device is out of storage space. Keep this page open until it says Saved.",
     });
     this.schedule();
+  }
+
+  /** The revision the server confirmed for the text on screen, or null if it has older text. */
+  getSavedRevision(): string | null {
+    return this.doc && !this.doc.dirty ? this.doc.serverRevision : null;
   }
 
   /** Saves right away and waits for the answer. Returns true once the server has everything. */
@@ -169,6 +177,11 @@ export class DocSession {
     }
     // Typing may have started on the device copy while the server was answering.
     if (this.doc && (this.doc.dirty || this.closing.signal.aborted)) return;
+    if (!found && this.options.startsBlank) {
+      this.doc ??= blankDoc({ ...this.options, entryDate: null });
+      this.showDoc("ready");
+      return;
+    }
     if (!found) {
       removeDoc(this.options.userId, this.options.kind, this.options.id);
       this.doc = null;
@@ -239,6 +252,7 @@ export class DocSession {
     this.isHandedOver = result.status === "copied";
     this.show({
       id,
+      body: this.doc.body,
       isOnServer: this.doc.serverRevision !== null,
       isCopy: this.doc.isCopy,
       saveState: saveStateOf(this.doc),
@@ -279,16 +293,26 @@ function saveStateOf(doc: LocalDoc): SaveState {
 }
 
 /** Puts a new, blank piece of writing on this device. */
-export function startDoc(
-  doc: Pick<LocalDoc, "userId" | "kind" | "entryDate"> & { body?: string; id?: string },
-): string {
-  const id = doc.id ?? newId();
-  const isStored = writeDoc({
-    kind: doc.kind,
+export function startDoc(doc: NewDoc): string {
+  const blank = blankDoc(doc);
+  if (!writeDoc(blank)) throw new AppError("device_full");
+  return blank.id;
+}
+
+interface NewDoc {
+  userId: string;
+  kind: DocKind;
+  entryDate: string | null;
+  id?: string;
+}
+
+function blankDoc({ userId, kind, entryDate, id = newId() }: NewDoc): LocalDoc {
+  return {
+    kind,
     id,
-    userId: doc.userId,
-    body: doc.body ?? "",
-    entryDate: doc.entryDate,
+    userId,
+    body: "",
+    entryDate,
     writtenAt: new Date().toISOString(),
     revision: newId(),
     serverRevision: null,
@@ -296,7 +320,5 @@ export function startDoc(
     dirty: false,
     isCopy: false,
     touchedAt: Date.now(),
-  });
-  if (!isStored) throw new AppError("device_full");
-  return id;
+  };
 }

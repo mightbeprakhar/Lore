@@ -22,16 +22,17 @@ export function useDocSession(
   kind: DocKind,
   id: string,
   load: (id: string) => Promise<ServerDoc | null>,
+  startsBlank = false,
 ): { view: DocView; session: DocSession | null } {
   const [session, setSession] = useState<DocSession | null>(null);
 
   useEffect(() => {
-    const next = new DocSession({ userId, kind, id, load });
+    const next = new DocSession({ userId, kind, id, load, startsBlank });
     // eslint-disable-next-line react-hooks/set-state-in-effect -- a session holds a lock, so it must start and end with this effect
     setSession(next);
     void next.open();
     return () => next.close();
-  }, [userId, kind, id, load]);
+  }, [userId, kind, id, load, startsBlank]);
 
   const view = useSyncExternalStore(
     session?.subscribe ?? noSubscription,

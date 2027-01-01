@@ -27,6 +27,15 @@ const MESSAGES: Record<string, string> = {
   over_request_rate_limit: "Too many tries just now. Wait a few minutes and try again.",
   email_address_invalid: "That email address doesn't look right.",
   validation_failed: "Check the email address and password.",
+  already_locked: "This letter is already locked.",
+  letter_changed: "This letter was changed somewhere else. Reload the page to see the latest version, then lock it.",
+  letter_not_found: "This letter isn't here any more.",
+  date_not_future: "Pick a date after today.",
+  date_too_far: "Pick a date within the next 100 years.",
+  invalid_birthday: "That isn't a day in the calendar. Check the month and day.",
+  not_open_yet: "This letter is still locked.",
+  not_saved_yet: "The latest text hasn't reached your account yet. Check your connection, then try again.",
+  unknown_choice: "Pick when the letter should open.",
   unknown: "Something went wrong. Please try again.",
 };
 

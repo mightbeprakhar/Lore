@@ -1,5 +1,6 @@
 import { ifNotOpen } from "./docLock";
-import { listUnsavedDocs, removeSavedCopies } from "./localDocs";
+import { findLocked } from "./letters";
+import { listDocs, listUnsavedDocs, removeDoc, removeSavedCopies } from "./localDocs";
 import { saveDoc } from "./saveDoc";
 
 /**
@@ -12,6 +13,13 @@ export async function syncAll(userId: string): Promise<number> {
       await saveDoc(userId, doc.kind, doc.id);
     });
   }
+  await removeSealedLetters(userId).catch(() => {});
   removeSavedCopies(userId);
   return listUnsavedDocs(userId).length;
+}
+
+/** If a letter was locked on another device, its old draft must not stay readable on this one. */
+async function removeSealedLetters(userId: string): Promise<void> {
+  const drafts = listDocs(userId).filter((doc) => doc.kind === "letter" && !doc.dirty && doc.serverRevision);
+  for (const id of await findLocked(drafts.map((doc) => doc.id))) removeDoc(userId, "letter", id);
 }

@@ -4,7 +4,8 @@
 // before the next line runs. A letter typed a moment before the tab closes is
 // already safe.
 
-export type DocKind = "entry";
+/** A reply is stored under the id of the letter it answers. */
+export type DocKind = "entry" | "letter" | "reply";
 
 export interface LocalDoc {
   kind: DocKind;

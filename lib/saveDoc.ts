@@ -1,7 +1,10 @@
 // Sends one piece of writing from this device to the database.
 
+import { deviceTimeZone, todayIn } from "./dates";
 import { AppError, toAppError } from "./errors";
+import type { ServerDoc } from "./docSession";
 import { newId } from "./ids";
+import { loadReply } from "./letters";
 import { type DocKind, type LocalDoc, readDoc, removeDoc, writeDoc } from "./localDocs";
 import { supabase } from "./supabase";
 
@@ -11,7 +14,11 @@ export type SaveResult =
   | { status: "copied"; newId: string }
   | { status: "failed"; error: AppError };
 
-type ServerAnswer = "saved" | "conflict";
+type ServerAnswer =
+  | "saved"
+  | "conflict" // another device changed it
+  | "locked" // another device locked this letter
+  | "missing"; // the letter this replies to was deleted
 
 export async function saveDoc(userId: string, kind: DocKind, id: string): Promise<SaveResult> {
   const doc = readDoc(userId, kind, id);
@@ -44,7 +51,8 @@ export async function saveDoc(userId: string, kind: DocKind, id: string): Promis
   const latest = readDoc(userId, kind, id);
   if (!latest) return { status: "saved" };
 
-  if (answer === "conflict") return keepBothVersions(latest);
+  if (answer === "conflict" && kind === "reply") return addToOtherReply(latest);
+  if (answer !== "saved") return keepBothVersions(latest);
 
   writeDoc({
     ...latest,
@@ -56,21 +64,50 @@ export async function saveDoc(userId: string, kind: DocKind, id: string): Promis
 }
 
 async function send(doc: LocalDoc, bases: string[]): Promise<ServerAnswer> {
-  const { data, error, status } = await supabase().rpc("save_entry", {
-    p_id: doc.id,
-    p_entry_date: doc.entryDate,
-    p_body: doc.body,
-    p_written_at: doc.writtenAt,
-    p_revision: doc.revision,
-    p_base_revisions: bases,
-  });
+  const text = { p_body: doc.body, p_revision: doc.revision, p_base_revisions: bases };
+  const calls = {
+    entry: () =>
+      supabase().rpc("save_entry", {
+        ...text,
+        p_id: doc.id,
+        p_entry_date: doc.entryDate,
+        p_written_at: doc.writtenAt,
+      }),
+    letter: () => supabase().rpc("save_letter", { ...text, p_id: doc.id }),
+    reply: () => supabase().rpc("save_reply", { ...text, p_letter_id: doc.id, p_written_at: doc.writtenAt }),
+  };
+  const { data, error, status } = await calls[doc.kind]();
   if (error) throw toAppError(error, status);
   return data as ServerAnswer;
 }
 
+/** A letter has only one reply, so two versions of it are joined instead of kept apart. */
+async function addToOtherReply(doc: LocalDoc): Promise<SaveResult> {
+  let other: ServerDoc | null;
+  try {
+    other = await loadReply(doc.id);
+  } catch {
+    return { status: "failed", error: new AppError("offline", true) };
+  }
+  const latest = readDoc(doc.userId, doc.kind, doc.id) ?? doc;
+  writeDoc({
+    ...latest,
+    body: other ? `${other.body}\n\n${latest.body}` : latest.body,
+    revision: newId(),
+    serverRevision: other?.revision ?? null,
+    sentRevisions: [],
+    dirty: true,
+  });
+  return { status: "saved" };
+}
+
 function keepBothVersions(doc: LocalDoc): SaveResult {
+  // A reply without its letter has nowhere to go, so it becomes an ordinary entry.
+  const isOrphan = doc.kind === "reply";
   const copy: LocalDoc = {
     ...doc,
+    kind: isOrphan ? "entry" : doc.kind,
+    entryDate: isOrphan ? todayIn(deviceTimeZone(), new Date(doc.writtenAt)) : doc.entryDate,
     id: newId(),
     revision: newId(),
     serverRevision: null,
