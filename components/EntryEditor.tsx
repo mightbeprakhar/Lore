@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { ConfirmButton } from "./ConfirmButton";
+import { DoneButton } from "./DoneButton";
 import { SaveStatus } from "./SaveStatus";
 import { useDocSession } from "@/hooks/useDocSession";
 import { usePerson } from "@/hooks/usePerson";
@@ -78,9 +79,7 @@ export function EntryEditor({ id }: { id: string }) {
       </label>
       <SaveStatus view={view} />
       <div className="row">
-        <Link className="button" href="/lore">
-          Done
-        </Link>
+        <DoneButton session={session} href="/lore" />
         <ConfirmButton
           label="Delete"
           question="Delete this lore? It can't be brought back."
