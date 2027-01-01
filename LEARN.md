@@ -14,11 +14,13 @@ public/sw.js          Lets the app open offline
 supabase/
   config.jsonc        Settings for the local database
   migrations/         The database, built up one file per step
+  seed.sql            Development switches, for your computer only
 scripts/              Small helper commands
 tests/
   unit/               Logic on its own, very fast
   database/           The real local database, called like an attacker would
   browser/            The real app in a real browser
+  wait/               Waits for a real letter to open
 ```
 
 Brackets in a folder name, like `(diary)`, group screens together without changing the web address.
@@ -88,3 +90,37 @@ If step 3 fails because you are offline, the text is already safe from step 2, a
 - Change: in `components/EntryPreview.tsx`, change `PREVIEW_LENGTH = 280` to `80`.
 - Check: run `npm run dev`, write an entry longer than a couple of lines, and open "My lore". The preview is cut off sooner. Open the entry to see that the full text is still there.
 - Undo: `git restore components/EntryPreview.tsx`
+
+## Step 3: letters
+
+**What was built.** You can write a letter, choose when it opens, and lock it. Until then the database refuses to show it, even to you. When it opens you can read it, reply, and start the next one.
+
+**Files that matter**
+
+- `supabase/migrations/20270101000300_letters.sql` holds the seal, the date sums and the function that locks a letter.
+- `lib/letters.ts` is everything the app can ask about letters.
+- `components/LetterEditor.tsx` is where you write, and `components/LockForm.tsx` is where you pick the date.
+- `components/UnlockedLetter.tsx` shows an opened letter, with `components/ReplyEditor.tsx` under it.
+- `tests/database/letters.test.ts` tries to break the seal in many ways.
+
+**From pressing "Lock it" to the database and back**
+
+1. `LetterEditor.tsx` first saves any last words and waits for the answer.
+2. It calls `lockLetter` in `lib/letters.ts`, which calls the database function `lock_letter`.
+3. Postgres checks that you own the letter, works out 8 am on the right day in your time zone, and fills in `open_at`.
+4. From that moment the rule on `letter_contents` hides the row, because `open_at` is in the future.
+5. The app removes its own copy of the text and shows the letter under "Locked lore".
+
+Nothing has to happen to open it. Once the clock passes `open_at`, the same rule starts letting you see the row.
+
+**Three new terms**
+
+- **Database function.** Code that runs inside the database. `lock_letter` does its checks and its changes there, so there is no way to do one without the other.
+- **Security definer.** A function that runs with its maker's rights, not the caller's. You have no permission to write to `letters`, but `lock_letter` does, and it checks it is really you before changing anything.
+- **Time stamp with time zone.** An exact moment that is the same everywhere on Earth. `open_at` is one. "8 am in Delhi" and "2:30 am in London" are the same `open_at`. Compare it with `entry_date`, which is only a day and has no clock.
+
+**Try it yourself**
+
+- Change: in `components/LockForm.tsx`, change the label `"In a week"` to `"A week from today"`.
+- Check: run `npm run dev`, write a letter, and press "Choose when it opens". Then pick "In 2 minutes", lock it, and watch it open.
+- Undo: `git restore components/LockForm.tsx`

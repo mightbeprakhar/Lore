@@ -27,6 +27,21 @@ Small choices made while building, and the reason for each.
 - **In years without 29 February, entries from that day show up on the 28th.**
 - **"This day" follows the same midnight to 4 am rule as writing.** At 1 am it still shows yesterday's date.
 
+## Letters
+
+- **The seal is a database rule.** `letter_contents` can be read only while the letter is a draft or once its open time has passed on the database's clock. The app never asks for sealed text, and would get nothing if it did.
+- **Nobody can write to the letter tables directly.** Saving, locking and replying go through database functions that check the owner.
+- **Locking also removes the draft from the device**, and from other devices the next time the app opens there.
+- **Locking checks that the saved text is the text on screen**, because nobody can check afterwards.
+- **A locked letter keeps its exact opening moment.** Changing the time zone in settings affects only letters locked later. Otherwise changing it could open a letter early.
+- **If a letter is locked on one device while another still has unsent changes, those changes become a new draft.**
+- **Two versions of a reply are joined into one**, because a letter has one reply.
+- **Only the month and day of a birthday are stored.** The year isn't needed. It is remembered for next time.
+- **"31 December" picked on 31 December means next year**, and the same goes for a birthday.
+- **A custom date can be up to 100 years away.**
+- **A yearly letter that started on 29 February goes back to the 29th in leap years.** If a letter is opened late, the offer skips to the next date still ahead.
+- **The 2-minute option needs a switch in the database** that only `supabase/seed.sql` turns on. That file runs on the local database. Never push it to the online one.
+
 ## Accounts
 
 - **New accounts confirm their email first**, both locally and online.

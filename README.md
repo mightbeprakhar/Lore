@@ -36,6 +36,7 @@ The tests need local Supabase running. They make temporary accounts and remove t
 | --- | --- |
 | `npm run check` | Code style and types |
 | `npm test` | Logic, database rules and privacy |
+| `npm run test:wait` | That a real 2-minute letter stays sealed until it opens (takes 2 minutes) |
 | `npm run build` then `npm run test:browser` | The real app in a browser (run `npx playwright install chromium` once first) |
 | `npm run check:secrets` | That no keys or private files are in git |
 
