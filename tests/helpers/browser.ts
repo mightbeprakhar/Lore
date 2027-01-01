@@ -1,5 +1,6 @@
 import { expect, type Page } from "@playwright/test";
 import type { TestAccount } from "./accounts";
+import { type Email, emailsTo } from "./inbox";
 
 export async function logIn(page: Page, account: TestAccount): Promise<void> {
   await page.goto("/login");
@@ -17,17 +18,8 @@ export async function readyForOffline(page: Page): Promise<void> {
   await expect.poll(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller))).toBe(true);
 }
 
-/** Reads the newest email to an address from the local inbox. */
-export async function latestEmail(address: string): Promise<{ subject: string; text: string; html: string }> {
-  const inbox = "http://127.0.0.1:54324/api/v1";
-  let id = "";
-  await expect
-    .poll(async () => {
-      const found = await (await fetch(`${inbox}/search?query=${encodeURIComponent(`to:"${address}"`)}`)).json();
-      id = found.messages[0]?.ID ?? "";
-      return id;
-    }, { timeout: 10_000 })
-    .not.toBe("");
-  const message = await (await fetch(`${inbox}/message/${id}`)).json();
-  return { subject: message.Subject, text: message.Text, html: message.HTML };
+/** Waits for an email to arrive and returns the newest one. */
+export async function latestEmail(address: string): Promise<Email> {
+  await expect.poll(async () => (await emailsTo(address)).length, { timeout: 10_000 }).toBeGreaterThan(0);
+  return (await emailsTo(address))[0];
 }

@@ -10,7 +10,8 @@ export default defineConfig({
   fullyParallel: true,
   workers: 3,
   timeout: 45_000,
-  use: { baseURL: "http://localhost:3000", ...devices["Pixel 7"] },
+  // The full browser, because the smaller headless one can't show notifications.
+  use: { baseURL: "http://localhost:3000", ...devices["Pixel 7"], channel: "chromium" },
   webServer: {
     command: "npm start",
     url: "http://localhost:3000",
