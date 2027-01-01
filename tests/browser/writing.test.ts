@@ -58,6 +58,8 @@ test("text typed offline is sent the next time the app opens, even if the tab wa
   await context.setOffline(true);
   await page.goto("/write");
   await page.getByLabel("What happened?").fill("Typed with no signal.");
+  await page.goto("/lore");
+  await expect(page.getByRole("region", { name: "Waiting to sync" })).toContainText("Typed with no signal.");
   await page.close();
 
   await context.setOffline(false);
