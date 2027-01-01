@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { ConfirmButton } from "@/components/ConfirmButton";
@@ -24,6 +25,10 @@ export default function SettingsPage() {
       <section>
         <h2>Privacy</h2>
         <PrivacyNote />
+      </section>
+      <section>
+        <h2>Your data</h2>
+        <Link href="/your-data">Export everything or delete your account</Link>
       </section>
       <LogOut />
     </>
