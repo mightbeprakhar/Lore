@@ -122,3 +122,11 @@ export function removeSavedCopies(userId: string, keep = KEEP_SAVED_COPIES, exce
     .slice(keep)
     .forEach((doc) => removeDoc(userId, doc.kind, doc.id));
 }
+
+/** Removes everything about a person from this device, unsaved writing included. Only for deleted accounts. */
+export function forgetPerson(userId: string): void {
+  Object.keys(localStorage)
+    .filter((key) => key.startsWith("lore:") && key.includes(userId))
+    .forEach((key) => localStorage.removeItem(key));
+  overflow.clear();
+}

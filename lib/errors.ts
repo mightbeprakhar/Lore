@@ -40,6 +40,7 @@ const MESSAGES: Record<string, string> = {
   push_failed: "This browser couldn't turn on notifications. Check your connection and try again.",
   photo_unreadable: "This photo couldn't be opened. Try saving it as a JPEG or PNG first.",
   too_many_photos: "There is room for 4 photos here. Remove one to add another.",
+  delete_unfinished: "Your account couldn't be fully deleted. Try again to finish it.",
   unknown: "Something went wrong. Please try again.",
 };
 
