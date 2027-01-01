@@ -178,8 +178,20 @@ article {
   text-decoration: none;
 }
 
-.entry-text {
+.entry > span {
   display: block;
+}
+
+.entry > p {
+  margin: 0;
+}
+
+.entry > p + button,
+form + button {
+  margin-top: 0.75rem;
+}
+
+.entry-text {
   overflow-wrap: anywhere;
   white-space: pre-line;
 }
