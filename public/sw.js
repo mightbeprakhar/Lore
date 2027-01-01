@@ -3,7 +3,7 @@
 
 const VERSION = new URL(self.location.href).searchParams.get("v");
 const CACHE = `lore-${VERSION}`;
-const PAGES = ["/", "/login", "/lore", "/write", "/settings"];
+const PAGES = ["/", "/login", "/lore", "/write", "/letters", "/letters/write", "/letters/read", "/settings"];
 const PATIENCE_MS = 4000;
 
 self.addEventListener("install", (event) => {

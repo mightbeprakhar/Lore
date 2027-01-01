@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { ConfirmButton } from "./ConfirmButton";
 import { DoneButton } from "./DoneButton";
+import { LoadProblem } from "./LoadProblem";
 import { SaveStatus } from "./SaveStatus";
 import { useDocSession } from "@/hooks/useDocSession";
 import { usePerson } from "@/hooks/usePerson";
@@ -32,14 +33,7 @@ export function EntryEditor({ id }: { id: string }) {
     );
   }
   if (view.status === "unavailable") {
-    return (
-      <>
-        <p role="alert">{view.problem}</p>
-        <button type="button" onClick={session?.retry}>
-          Try again
-        </button>
-      </>
-    );
+    return <LoadProblem problem={view.problem} onRetry={() => session?.retry()} />;
   }
 
   const today = todayIn(person.timeZone);

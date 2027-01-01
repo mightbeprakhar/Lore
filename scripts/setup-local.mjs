@@ -25,6 +25,7 @@ const lines = [
   `NEXT_PUBLIC_SUPABASE_URL=${status.API_URL}`,
   `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=${status.PUBLISHABLE_KEY}`,
   `SUPABASE_SECRET_KEY=${status.SECRET_KEY}`,
+  "NEXT_PUBLIC_TWO_MINUTE_LETTERS=true",
 ];
 writeFileSync(".env.local", lines.join("\n") + "\n", { mode: 0o600 });
 console.log("Wrote .env.local");

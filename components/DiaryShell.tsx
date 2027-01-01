@@ -8,6 +8,7 @@ import { useLogin } from "@/hooks/usePerson";
 
 const LINKS = [
   { href: "/lore", label: "My lore" },
+  { href: "/letters", label: "Letters" },
   { href: "/settings", label: "Settings" },
 ];
 

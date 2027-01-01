@@ -183,3 +183,35 @@ article {
   overflow-wrap: anywhere;
   white-space: pre-line;
 }
+
+fieldset {
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 44px;
+  margin: 0;
+}
+
+.option input {
+  width: 1.25rem;
+  height: 1.25rem;
+  flex: none;
+}
+
+.plain-list {
+  padding: 0;
+  list-style: none;
+}
+
+.letter-text {
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
