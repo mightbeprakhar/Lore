@@ -1,0 +1,43 @@
+import { toAppError } from "./errors";
+import type { ServerDoc } from "./docSession";
+import type { PlainDate } from "./dates";
+import { supabase } from "./supabase";
+
+export interface Entry {
+  id: string;
+  entry_date: PlainDate;
+  body: string;
+  written_at: string;
+  updated_at: string;
+  revision: string;
+}
+
+const COLUMNS = "id, entry_date, body, written_at, updated_at, revision";
+
+export async function getEntry(id: string): Promise<Entry | null> {
+  const { data, error, status } = await supabase()
+    .from("entries")
+    .select(COLUMNS)
+    .eq("id", id)
+    .maybeSingle<Entry>();
+  if (error) throw toAppError(error, status);
+  return data;
+}
+
+export async function deleteEntry(id: string): Promise<void> {
+  const { error, status } = await supabase().from("entries").delete().eq("id", id);
+  if (error) throw toAppError(error, status);
+}
+
+/** The entry in the shape the editor works with. */
+export async function loadEntryDoc(id: string): Promise<ServerDoc | null> {
+  const entry = await getEntry(id);
+  return (
+    entry && {
+      body: entry.body,
+      entryDate: entry.entry_date,
+      writtenAt: entry.written_at,
+      revision: entry.revision,
+    }
+  );
+}
